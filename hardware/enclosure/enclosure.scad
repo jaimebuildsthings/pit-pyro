@@ -7,18 +7,19 @@
 // Export:  openscad --export-format binstl -D 'part="left"'      -o stl/enclosure-left.stl      enclosure.scad
 //          openscad --export-format binstl -D 'part="right"'     -o stl/enclosure-right.stl     enclosure.scad
 //          openscad --export-format binstl -D 'part="trigger"'   -o stl/trigger.stl             enclosure.scad
+//          openscad --export-format binstl -D 'part="spacer"'    -o stl/hinge-spacer.stl        enclosure.scad
 //          openscad --export-format binstl -D 'part="btn_cap"'   -o stl/button-cap.stl          enclosure.scad
 //          openscad --export-format binstl -D 'part="test_trigger"' -o stl/test-trigger.stl   enclosure.scad
 //          openscad --export-format binstl -D 'part="test_button"' -o stl/test-button.stl     enclosure.scad
 // Parts:   assembly (closed shell), cutaway (left half + stand-in parts),
-//          left, right, trigger, btn_cap (each laid flat, ready to slice), check
+//          left, right, trigger, spacer, btn_cap (each laid flat, ready to slice), check
 //          (renders nothing but contact faces when every part fits);
 //          test_trigger: a small test print of the trigger and switch;
 //          test_button: a small test print of the menu button's cap, plate and rails.
 //
 // Licensed under CERN-OHL-P-2.0, see ../LICENSE.
 
-part = "assembly"; // [assembly, cutaway, left, right, trigger, btn_cap, check, test_trigger, test_button]
+part = "assembly"; // [assembly, cutaway, left, right, trigger, spacer, btn_cap, check, test_trigger, test_button]
 pull = 0;          // [0:0.1:1] trigger position in the views: 0 at rest, 1 fully pulled
 
 /* [Shell] */
@@ -88,7 +89,14 @@ screw_head_d = 6.2;
 screw_head_h = 3.0;
 insert_d = 4.0;
 insert_depth = 8;
-boss_d = 7.5;
+boss_d = 7.5;         // left half's bosses
+// The halves print outer face down, so everything standing off the inside wall has its
+// layer lines across it. Each post gets a 45° root fillet (radial size, mm) where it
+// leaves the wall, as big as its neighbours allow. Index as boss_xz.
+boss_fil_l = [2.5, 2.5, 2.5, 2.5, 2.5]; // left half: also keeps the head's counterbore, 0.6 into the boss, in solid plastic
+boss_d_r = [8.5, 8.5, 8.5, 7.5, 7.5];   // right half's bosses: 8.5 leaves 2.25 of plastic around the insert; 3 and 4 stay 7.5, 0.55 off the clock board's corners
+boss_fil_r = [2.5, 0.8, 2.5, 1, 1];     // 1: 0.25 short of the buzzer's ring; 3, 4: 0.25 off the clock board
+boss_proud = 0.2;     // right half's bosses stand this far past the split, so they meet the left's before the rims do and the screws squeeze them
 
 /* [Layout] */
 head_l = 58;          // front face, from the grip's rear edge at the top
@@ -129,6 +137,15 @@ nut_t = 2.4;          // M3 nut thickness
 insert_l = 5.7;       // heat-set insert length, pressed in flush with its boss at the split
 case_screw_l = 20;    // M3 screws closing the halves, into the inserts
 trig_screw_l = 30;    // M3 screw through the trigger's hinge into a nut
+hinge_pad_d = 11;     // hinge pads on the side walls, either side of the trigger; they reach into the front wall
+hinge_fil = 2;        // their root fillets
+spacer_d = 5;         // printed tube on the hinge screw, through the trigger, from pad to pad: the screw squeezes it, not the pads inward
+trig_hub_r = 4.4;     // trigger's hub around it, 0.2 short of the front wall
+trig_fil = 1.5;       // fillets where the trigger's pad and ear leave the paddle
+sw_post_fil = 2.5;    // switch posts' root fillets
+fth_stop_l = 8;       // Feather stops' length up the grip
+rtc_stop_t = 2.4;     // clock stops' thickness along the grip
+btn_rail_lead = 1;    // chamfer on the menu button rails' free ends
 min_thread = 2;       // the least thread engagement any screw may have
 buzzer_xz = [28, 20];
 oled_s = 15.5;        // bottom edge of the OLED module, up the rear face
@@ -190,9 +207,11 @@ assert(0.2 + 0.4 + 0.3 < btn_cap_travel, "the cap must travel past the gap, the 
 // Y runs across the head; the left half's counterbores seat the heads screw_head_h in from its outer face.
 trig_nut_depth = W - screw_head_h - trig_screw_l + nut_t + 0.2; // hinge nut pocket: the screw's tip lands at the nut's outer face
 sw_nut_depth = W / 2 - (sw_y + sw_screw_l - nut_t - 0.2);      // switch clamp's nut pocket, the same way
+// Case and hinge threads are worked out with the halves held boss_proud apart by the bosses,
+// the worst case; the inserts sit flush with the bosses' proud faces.
 function thread(tip, from, to) = max(0, min(tip, to) - from);  // engagement of a tip at Y = tip in a thread from..to
 case_thread = thread(-W / 2 + screw_head_h + case_screw_l, 0, insert_l);
-trig_thread = thread(-W / 2 + screw_head_h + trig_screw_l, W / 2 - trig_nut_depth, W / 2 - trig_nut_depth + nut_t);
+trig_thread = thread(-W / 2 + screw_head_h + trig_screw_l, W / 2 - trig_nut_depth + boss_proud, W / 2 - trig_nut_depth + boss_proud + nut_t);
 sw_thread = thread(sw_y + sw_screw_l, W / 2 - sw_nut_depth, W / 2 - sw_nut_depth + nut_t);
 sw_pin_thread = (W / 2 - screw_head_h) - (sw_y + sw[2]);       // the pin self-taps into its post only...
 sw_pin_reach = (sw_y + sw[2]) - (W / 2 - screw_head_h - sw_pin_l); // ...and its shank reaches this far into the switch
@@ -223,6 +242,16 @@ module at_xz(p) translate([p[0], 0, p[1]]) children();
 module along_y(d, y0, y1) translate([0, y0, 0]) rotate([-90, 0, 0]) cylinder(d = d, h = y1 - y0);
 
 module along_x(d, x0, x1) translate([x0, 0, 0]) rotate([0, 90, 0]) cylinder(d = d, h = x1 - x0);
+
+// 45° root fillet where a feature leaves a side wall: the hull of a 2D outline in (x, z) on
+// the wall's inner face at y_wall (child 0) and the feature's own outline r further in (child 1).
+// dir: +1 off the left wall, -1 off the right.
+module root_fillet(y_wall, dir, r) hull() {
+    translate([0, y_wall - dir * 0.01, 0]) rotate([90, 0, 0]) linear_extrude(0.02, center = true) children(0);
+    translate([0, y_wall + dir * r, 0]) rotate([90, 0, 0]) linear_extrude(0.02, center = true) children(1);
+}
+// The same for a round post along Y, at the origin in x and z: a cone r wider at the wall.
+module post_fillet(d, r, y_wall, dir) if (r > 0) root_fillet(y_wall, dir, r) { circle(d = d + 2 * r); circle(d = d); }
 
 // ---- outline ------------------------------------------------------------
 
@@ -329,9 +358,15 @@ module fth_slots() in_grip() for (e = [0, 1])
     translate([e ? fth_u + fth[1] - fth_edge - 0.01 : fth_u - clear, fth_yb - clear, -fth_v1 - 0.5 - 0.01])
         cube([fth_edge + clear + 0.01, fth[2] + 2 * clear, fth_v1 + 0.5 - fth_rail_v + 0.02]);
 // Stops at the board's top end, from the right half across the split, so a USB
-// plug can't push the board up the grip.
-module fth_stops() in_grip() for (u = [fth_u - 2, fth_u + fth[1] - 1]) // each catches 1 mm of the board's end
-    translate([u, fth_yb - 0.5, -(fth_v0 - clear)]) cube([3, Wi - fth_yb + 0.5 + 0.01, 3]);
+// plug can't push the board up the grip. Each is fth_stop_l long up the grip, with a 2 mm
+// fillet at the wall: they stand 21.75 mm off it.
+module fth_stops() intersection() { body(); in_grip() for (u = [fth_u - 2, fth_u + fth[1] - 1]) { // each catches 1 mm of the board's end
+    translate([u, fth_yb - 0.5, -(fth_v0 - clear)]) cube([3, Wi - fth_yb + 0.5 + 0.01, fth_stop_l]);
+    root_fillet(Wi, -1, 2) {
+        translate([u - 2, -(fth_v0 - clear) - 2]) square([3 + 4, fth_stop_l + 4]);
+        translate([u, -(fth_v0 - clear)]) square([3, fth_stop_l]);
+    }
+} }
 
 // ---- inside -------------------------------------------------------------
 
@@ -339,14 +374,22 @@ module features() {
     // Laser carrier.
     translate([head_l - wall - laser_block[0], -Wi - 0.01, laser_z - laser_block[1] / 2])
         cube([laser_block[0] + 0.1, 2 * Wi + 0.02, head_h]);
-    // Screw bosses.
-    for (p = boss_xz) at_xz(p) along_y(boss_d, -Wi - 0.01, Wi + 0.01);
+    // Screw bosses, with their root fillets. The right half's proud ends are in right().
+    for (i = [0 : len(boss_xz) - 1]) at_xz(boss_xz[i]) {
+        along_y(boss_d, -Wi - 0.01, 0);
+        along_y(boss_d_r[i], 0, Wi + 0.01);
+        post_fillet(boss_d, boss_fil_l[i], -Wi, 1);
+        post_fillet(boss_d_r[i], boss_fil_r[i], Wi, -1);
+    }
     // Rails for the sensor carrier and the Feather.
     pcb_rails(car_at, car_size);
     fth_rails();
     // Hinge pads: room for the nut pocket and screw head, and side guides for the trigger.
-    at_xz(pivot_xz) for (s = [-1, 1])
-        along_y(9, s > 0 ? trig_t / 2 + 0.5 : -Wi - 0.01, s > 0 ? Wi + 0.01 : -trig_t / 2 - 0.5);
+    // They run into the front wall, and the spacer through the trigger holds them apart.
+    at_xz(pivot_xz) for (s = [-1, 1]) {
+        along_y(hinge_pad_d, s > 0 ? trig_t / 2 + 0.5 : -Wi - 0.01, s > 0 ? Wi + 0.01 : -trig_t / 2 - 0.5);
+        post_fillet(hinge_pad_d, hinge_fil, s * Wi, -s);
+    }
     // Buzzer ring (right half).
     at_xz(buzzer_xz) difference() {
         along_y(buzzer_d + 2 * clear + 3, Wi - 5, Wi + 0.01);
@@ -357,14 +400,22 @@ module features() {
     in_grip() {
         // Microswitch posts (right half), from the wall to the switch's outer face at
         // its two holes: a steel pin (an M3 from outside) through one, an M3 screw and nut through the other.
-        for (i = [0, 1]) translate([sw_hole(i)[0], sw_y + sw[2], -sw_hole(i)[1]])
-            rotate([-90, 0, 0]) cylinder(d = i == 0 ? 9 : 10, h = Wi - sw_y - sw[2] + 0.01);
+        for (i = [0, 1]) translate([sw_hole(i)[0], 0, -sw_hole(i)[1]]) {
+            along_y(i == 0 ? 9 : 10, sw_y + sw[2], Wi + 0.01);
+            post_fillet(i == 0 ? 9 : 10, sw_post_fil, Wi, -1);
+        }
         // Battery end stops (left half).
         for (v = [bat_v, bat_v + bat[1] + 2 * clear + 1.2])
             translate([wall - 0.01, -Wi - 0.01, -v]) cube([grip_d - 2 * wall + 0.02, 4, 1.2]);
         // Clock board stops along its long edges (right half), leaving the ends free for the STEMMA QT plugs.
-        for (v = [rtc_v - 1.2, rtc_v + rtc[1] + 2 * clear], u = [rtc_u + 1, rtc_u + rtc[0] - 4])
-            translate([u, rtc_y + 2, -v - 1.2]) cube([3, Wi - rtc_y - 2 + 0.01, 1.2]);
+        // A 1 mm fillet at the wall on every side but the board's.
+        for (j = [0, 1], u = [rtc_u + 1, rtc_u + rtc[0] - 4]) let (v = j == 0 ? rtc_v - rtc_stop_t : rtc_v + rtc[1] + 2 * clear) {
+            translate([u, rtc_y + 2, -v - rtc_stop_t]) cube([3, Wi - rtc_y - 2 + 0.01, rtc_stop_t]);
+            root_fillet(Wi, -1, 1) {
+                translate([u - 1, -v - rtc_stop_t - (j == 0 ? 0 : 1)]) square([3 + 2, rtc_stop_t + 1]);
+                translate([u, -v - rtc_stop_t]) square([3, rtc_stop_t]);
+            }
+        }
     }
 }
 
@@ -394,9 +445,16 @@ module trig_stop() difference() {
 // rails' back lips along both 20 mm edges.
 module btn_holder() {
     rail_x0 = btn_back_x - btn_rail[1];
-    module rails(y0, y1) for (s = [-1, 1]) in_rear()
-        translate([rail_x0, y0, s > 0 ? btn_s + btn_pcb[1] / 2 - btn_rail[0] : btn_s - btn_pcb[1] / 2 - clear - btn_rail[1]])
-            cube([btn_hold[0] + wall - rail_x0, y1 - y0, btn_rail[0] + clear + btn_rail[1]]);
+    // lead: a 45° chamfer on the free end's three outer edges (not the groove's side).
+    module rails(y0, y1, lead = 0) for (s = [-1, 1]) in_rear() {
+        x = btn_hold[0] + wall - rail_x0;
+        h = btn_rail[0] + clear + btn_rail[1];
+        z0 = s > 0 ? btn_s + btn_pcb[1] / 2 - btn_rail[0] : btn_s - btn_pcb[1] / 2 - clear - btn_rail[1];
+        hull() {
+            translate([rail_x0, y0, z0]) cube([x, y1 - y0 - lead, h]);
+            translate([rail_x0 + lead, y0, s > 0 ? z0 : z0 + lead]) cube([x - 2 * lead, y1 - y0, h - lead]);
+        }
+    }
     intersection() { body(); union() {
         in_rear() translate([wall - 0.01, -Wi - 0.01, btn_s - btn_front[1]]) cube([btn_front[0] + 0.01, Wi + 0.01, 2 * btn_front[1]]);
         rails(-Wi - 0.01, 0);
@@ -407,9 +465,9 @@ module btn_holder() {
     difference() {
         intersection() { cavity(); union() {
             in_rear() translate([wall + 0.02, 0, btn_s - btn_front[1]]) cube([btn_front[0] - 0.02, btn[0] / 2 + clear + 1.6, 2 * btn_front[1]]);
-            rails(0, btn_pcb[0] / 2);
+            rails(0, btn_pcb[0] / 2, btn_rail_lead);
         } }
-        for (p = boss_xz) at_xz(p) along_y(boss_d + 2 * clear, -0.01, Wi + 1);
+        for (i = [0 : len(boss_xz) - 1]) at_xz(boss_xz[i]) along_y(boss_d_r[i] + 2 * clear, -boss_proud - 0.01, Wi + 1);
     }
 }
 
@@ -534,7 +592,7 @@ module trigger_2d() {
     difference() {
         union() {
             offset(r = 1) offset(delta = -1) union() {
-                translate([trig_pivot[0], -trig_pivot[1]]) circle(r = 4);
+                translate([trig_pivot[0], -trig_pivot[1]]) circle(r = trig_hub_r);
                 translate([trig_back, -trig_inner_bot]) square([front_in - 0.2 - trig_back, trig_inner_bot - trig_pivot[1]]);
             }
             hull() {
@@ -543,7 +601,7 @@ module trigger_2d() {
                 translate([grip_d + trig_proud[1] - 2, -trig_bot + 2]) circle(r = 2);
             }
         }
-        translate([trig_pivot[0], -trig_pivot[1]]) circle(d = screw_d);
+        translate([trig_pivot[0], -trig_pivot[1]]) circle(d = spacer_d + 0.4); // turns on the spacer
     }
 }
 
@@ -554,10 +612,30 @@ module trig_ear_2d() translate([trig_back, -trig_inner_bot]) square([front_in - 
 module trig_pad_2d() translate([trig_back, -trig_inner_bot]) square([front_in - 2.5 - trig_back, trig_inner_bot - (sw_roll_v - 7)]);
 
 module trigger_3d() {
+    pad_u = [trig_back, front_in - 2.5]; // the pad's and ear's back and front faces
     slab(-trig_t / 2, trig_t / 2) trigger_2d();
     slab(trig_t / 2 - 0.01, trig_t / 2 + trig_pad) trig_pad_2d();
     slab(trig_t / 2 - 0.01, trig_t / 2 + trig_pad + trig_ear[0]) trig_ear_2d();
+    // Fillets: along the pad's front face where it leaves the paddle (the ear's root
+    // too), and above the ear (up the grip) where it leaves the pad. The trigger prints on its side,
+    // so both are across its layers.
+    root_fillet(trig_t / 2, 1, trig_fil) {
+        translate([pad_u[1] - 0.01, -trig_inner_bot]) square([trig_fil + 0.01, trig_inner_bot - (sw_roll_v - 7)]);
+        translate([pad_u[1] - 0.01, -trig_inner_bot]) square([0.01, trig_inner_bot - (sw_roll_v - 7)]);
+    }
+    hull() for (e = [[0, trig_fil], [trig_fil, 0.01]])
+        translate([0, trig_t / 2 + trig_pad + e[0], 0]) rotate([90, 0, 0]) linear_extrude(0.01)
+            translate([pad_u[0], -trig_inner_bot + trig_ear[1] - 0.01]) square([pad_u[1] - pad_u[0], e[1] + 0.01]);
 }
+
+// Spacer tube on the hinge screw, through the trigger, from pad to pad; prints standing up.
+// It's boss_proud longer than the gap between the pads, as the bosses hold the halves apart.
+spacer_l = trig_t + 1 + boss_proud;
+module spacer() difference() {
+    cylinder(d = spacer_d, h = spacer_l);
+    translate([0, 0, -1]) cylinder(d = screw_d, h = spacer_l + 2);
+}
+module spacer_in_place() color("white") at_xz(pivot_xz) translate([0, -trig_t / 2 - 0.5, 0]) rotate([-90, 0, 0]) spacer();
 
 module trigger_placed(f = pull) in_grip()
     translate([trig_pivot[0], 0, -trig_pivot[1]]) rotate([0, f * trig_angle, 0])
@@ -601,11 +679,15 @@ module nut_pocket(depth = 2.6) {
 
 module right() {
     difference() {
-        union() { intersection() { shell(); half_space(1); } fth_stops(); oled_slots(1); btn_pcb_stop(); }
-        // Insert pocket, then a screw clearance hole on down the post to the outer wall,
-        // which stays closed: a screw that's too long has room instead of bottoming out
-        // and splitting the post.
-        for (p = boss_xz) at_xz(p) { along_y(insert_d, -0.1, insert_depth); along_y(screw_d, insert_depth - 0.1, Wi); }
+        union() {
+            intersection() { shell(); half_space(1); } fth_stops(); oled_slots(1); btn_pcb_stop();
+            // The bosses' proud ends.
+            for (i = [0 : len(boss_xz) - 1]) at_xz(boss_xz[i]) along_y(boss_d_r[i], -boss_proud, 0.01);
+        }
+        // Insert pocket (the insert goes in flush with the boss's proud face), then a screw
+        // clearance hole on down the post to the outer wall, which stays closed: a screw
+        // that's too long has room instead of bottoming out and splitting the post.
+        for (p = boss_xz) at_xz(p) { along_y(insert_d, -boss_proud - 0.1, insert_depth); along_y(screw_d, insert_depth - 0.1, Wi); }
         // Hinge screw and the switch screw through the right wall, nuts recessed in its outer face.
         at_xz(pivot_xz) { along_y(screw_d, 0, W / 2 + 1); nut_pocket(trig_nut_depth); }
         // The switch's nut sits deeper, where the screw's tip ends.
@@ -613,6 +695,9 @@ module right() {
         sw_pin_hole();
     }
 }
+
+// The right half as it sits on the left when the bosses meet: boss_proud off the split.
+module right_placed() translate([0, boss_proud, 0]) right();
 
 // ---- stand-in parts (for the assembly view and the fit check) -----------
 
@@ -694,6 +779,7 @@ module sw_lever(f = pull) color("silver") in_grip() {
 if (part == "left") translate([0, 0, W / 2]) rotate([90, 0, 0]) left();
 else if (part == "right") translate([0, 0, W / 2]) rotate([-90, 0, 0]) right();
 else if (part == "trigger") translate([0, 0, trig_t / 2]) rotate([90, 0, 0]) trigger_3d(); // on its side, ear up
+else if (part == "spacer") spacer(); // standing on an end
 else if (part == "btn_cap") translate([0, 0, btn_flange[1] + wall + btn_cap_proud]) rotate([180, 0, 0]) btn_cap(); // outer end down, nub up
 // Test print: the grip's top section of the right half (switch posts, trigger stop,
 // hinge), to try with the trigger and the switch.
@@ -709,6 +795,7 @@ else if (part == "cutaway") {
     parts();
     sw_lever();
     color("orange") trigger_placed();
+    spacer_in_place();
     btn_cap_in_place();
 }
 else if (part == "check") {
@@ -717,15 +804,24 @@ else if (part == "check") {
     intersection() { left(); fth_stops(); }
     for (f = [0, 1]) intersection() { union() { left(); right(); parts(); sw_lever(f); } trigger_placed(f); }
     intersection() { union() { left(); right(); parts(); } sw_lever(0); }
-    intersection() { left(); right(); }
+    // The halves, as they sit when the bosses meet, and closed all the way (the screws
+    // squeezing the bosses' proud ends, which are left out).
+    intersection() { left(); right_placed(); }
+    difference() {
+        intersection() { left(); right(); }
+        for (i = [0 : len(boss_xz) - 1]) at_xz(boss_xz[i]) along_y(max(boss_d, boss_d_r[i]) + 0.1, -boss_proud - 0.01, 0.01);
+    }
     intersection() { union() { left(); right(); parts(); } btn_cap_in_place(); }
+    // The spacer: between the pads, through the trigger.
+    intersection() { union() { left(); right_placed(); parts(); trigger_placed(0); trigger_placed(1); } spacer_in_place(); }
 }
 else {
     // Closed and opaque; see "cutaway" for the inside. (Transparent shells
     // draw as a checkerboard in OpenSCAD's F5 preview.)
     color("lightgray") render() left();
-    color("silver") render() right();
+    color("silver") render() right_placed();
     color("dimgray") trigger_placed();
+    spacer_in_place();
     btn_cap_in_place();
     sw_lever();
 }

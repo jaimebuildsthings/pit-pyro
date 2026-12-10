@@ -28,10 +28,10 @@ The sensor looks out through an **open aperture**: there's no window, because gl
 | Head, rear face | 0.96″ OLED behind a bevelled window, header at the top. Four corner slots hold it: it slides sideways into the left half's two, and the right half's two close over its other corners. No glue, so it comes out when the case is open |
 | Head, rear face, below the screen | Menu button: a 6 mm tactile button behind a printed cap, under the thumb. It's soldered to a 20 × 13.45 mm perfboard square that slides into two rails on the left half, so a press is held along the board's whole top and bottom edges. A plate in front of the button stops the cap |
 | Head, right wall | Piezo buzzer, with sound holes |
-| Grip, front top | Printed trigger: a 14 mm wide paddle, centred, filling an opening at the top of the grip's front, just under the head, hinged at its top on an M3 screw. Its back face presses the roller of a standard-size lever microswitch, which pushes it back out. At rest the roller is pressed in 0.5 mm (`sw_preload`); a full pull moves it another 3.1 mm (`sw_pull`): 0.9 mm past the click, 0.5 mm short of where the lever bottoms out. That's biased toward overtravel, because a switch that never clicks is worse than one that bottoms. The bottom of the paddle swings in about 4.8 mm. A shoulder below the opening is the rest stop; an 8 mm tall ear on the paddle's right side meets a post on the right wall at full pull. Inside the grip, the paddle reaches 3 mm further right (`trig_pad`) so all of the 7.75 mm roller bears on it; the part you pull stays centred |
+| Grip, front top | Printed trigger: a 14 mm wide paddle, centred, filling an opening at the top of the grip's front, just under the head, hinged at its top on a printed spacer tube over an M3 screw. Its back face presses the roller of a standard-size lever microswitch, which pushes it back out. At rest the roller is pressed in 0.5 mm (`sw_preload`); a full pull moves it another 3.1 mm (`sw_pull`): 0.9 mm past the click, 0.5 mm short of where the lever bottoms out. That's biased toward overtravel, because a switch that never clicks is worse than one that bottoms. The bottom of the paddle swings in about 4.8 mm. A shoulder below the opening is the rest stop; an 8 mm tall ear on the paddle's right side meets a post on the right wall at full pull. Inside the grip, the paddle reaches 3 mm further right (`trig_pad`) so all of the 7.75 mm roller bears on it; the part you pull stays centred |
 | Grip, centre right | The microswitch, upside down (terminals at the bottom, roller up at the trigger), beside the Feather's low top end (its end stops 1.6 mm short of the Feather's STEMMA QT sockets), its roller 4.5 mm right of centre. It sits on two posts off the right wall: an M3 × 16 screw and nut clamp it through one hole, and an M3 × 14 screwed in from outside is a steel locating pin through the other: it threads into the post only, and its plain shank reaches 9 mm into the switch's hole |
 | Grip, left wall | 1200 mAh LiPo, from just under the head down, between two stops |
-| Grip, middle | FeatherS3[D], standing on its edge with its parts facing the clock, between the battery and the clock. Below the battery, rails on the left half hold its long edges; two posts on the right half stop its top end, so a USB plug can't push it up the grip |
+| Grip, middle | FeatherS3[D], standing on its edge with its parts facing the clock, between the battery and the clock. Below the battery, rails on the left half hold its long edges; two posts on the right half (3 × 8 mm, filleted at the wall) stop its top end, so a USB plug can't push it up the grip |
 | Grip, butt | The Feather's USB-C (charging, firmware, serial console) left open, no cover. It's the only port |
 | Grip, right wall, low | DS3231 clock board lying across the grip, below the switch's wires, between four stops on its long edges, with room for a STEMMA QT plug at each end. It sits 0.7 mm off the wall on foam tape, so its corners clear the grip's rounded inside edges |
 
@@ -71,19 +71,21 @@ The values below were measured with 0.05 mm vernier calipers on the parts for th
 | File | Notes |
 | --- | --- |
 | [`stl/enclosure-left.stl`](stl/enclosure-left.stl) | Counterbored screw holes, alignment lip, battery stops, Feather rails, menu button holder, OLED corner slots |
-| [`stl/enclosure-right.stl`](stl/enclosure-right.stl) | Heat-set insert holes, switch posts, trigger stop, Feather stops, buzzer ring, clock stops, OLED corner slots |
+| [`stl/enclosure-right.stl`](stl/enclosure-right.stl) | Heat-set insert holes in bosses that stand 0.2 mm proud of the split, switch posts, trigger stop, Feather stops, buzzer ring, clock stops, OLED corner slots |
 | [`stl/trigger.stl`](stl/trigger.stl) | Trigger, printed on its side with the stop ear on top. If it rubs in its opening, sand its sides lightly |
+| [`stl/hinge-spacer.stl`](stl/hinge-spacer.stl) | Spacer tube for the trigger's hinge (Ø5 × 15.2 mm), printed standing on its end. The trigger turns on it, and the hinge screw squeezes it between the pads |
 | [`stl/button-cap.stl`](stl/button-cap.stl) | Menu button cap, printed outer end down, nub up; the flange is a 1.5 mm overhang |
 | [`stl/test-button.stl`](stl/test-button.stl) | **Test print:** the left half around the menu button (about 18 × 22 × 28 mm): rear wall with the cap's hole, the plate, and the rails for the button's board. With the cap and the button on its board, check that the board slides in and the cap clicks the button |
 | [`stl/test-trigger.stl`](stl/test-trigger.stl) | **Test print first:** the right half's grip top (about 67 × 76 × 18 mm): hinge, switch posts, trigger stop. With the trigger and the switch on it, check that the switch clicks at full pull and doesn't bottom out |
 
 - The STLs are already oriented: flat outer face down, open side up. No supports, no brim needed.
 - PETG or ASA is best, since a car at an event sits in the sun and PLA softens around 55 °C. PLA is fine for a first fit check.
-- 0.2 mm layers, 3–4 perimeters, 20 % infill. Each half is about 78 × 145 mm.
+- 0.2 mm layers, **4 perimeters** (walls), 20 % infill. Each half is about 78 × 145 mm.
+- Every post, boss and stop stands up off a half's outer wall, so its layer lines run across it, and that's where it breaks: on the first PLA print a screw boss on the left half snapped off clean at its base. The counterbore for the screw's head reached 0.6 mm into the boss and left it hanging on a 0.65 mm ring. Each one now has a 45° fillet at its root (up to 2.5 mm), and the right half's bosses are Ø8.5 where there's room and stand 0.2 mm proud, so the screws squeeze them rather than pull them apart. With 4 perimeters most of them print solid; if your slicer uses fewer, add a 100 % infill modifier over the bosses, posts and stops.
 - The screw counterbores and the two nut pockets have two stepped bridging layers built in, so they print without support. Drill or cut them out if your slicer leaves a skin.
 - Print `test-trigger` and the trigger before the halves (under an hour). If the switch doesn't click at full pull, sand the stop post's face; if the lever bottoms out first, add tape to it. Then change `sw_pull` to match before printing the halves.
 - Print the trigger with 4 perimeters or 100 % infill: its stop ear takes the full squeeze across its layers.
-- The Feather stops (3 × 3 mm) on the right half stand 25 mm off the bed. Print them slowly, or bump the infill so they come out solid.
+- The Feather stops (3 × 8 mm, with a 2 mm fillet at the wall) on the right half stand 25 mm off the bed. Print them slowly, or bump the infill so they come out solid.
 
 ## Hardware
 
@@ -96,25 +98,26 @@ The values below were measured with 0.05 mm vernier calipers on the parts for th
 1. Press the heat-set inserts into the right half.
 2. Wire the switch's **COM** (the bent tab on the side opposite the lever; leave it as it is) and **NO** (the end tab nearer that side). Cut the NC end tab off and trim the NO tab to about 7 mm past the body with flush cutters, then solder the wires and cover the joints with heat-shrink. Put a nut in each hex pocket on the right half's outer face (the half with the inserts): one just under the head at the front for the hinge, one further back for the switch. Push each to the bottom of its pocket: the pockets are as deep as their screws need, so every screw gets the nut's full thread. Hold the microswitch on its posts in the right half (it overhangs the split by half a millimetre), terminals down and roller up toward the trigger. Screw the M3 × 14 in from outside through the round recess, the post and the switch's hole near the terminals (it cuts its own thread in the post and nothing else; it's a pin, so stop once the head seats), then clamp the switch with the M3 × 16 through its other hole into the nut. Plug both cables into the clock and bend each one sharply just past its plug, toward the middle of the grip (away from the wall); then stick the clock board to the right wall between its stops on foam tape, and the buzzer into its ring.
 3. Drop the button cap into its hole in the left half's rear wall from the inside, flange inward, then slide the button's board into its rails from the split side, button toward the cap, until it stops at the left wall. Push the laser into its bore, leads first through the channel at the back (a dab of glue holds it). The bore is split between the halves, so if it's tight, sand or scrape the grooves until it fits. Cut the sensor carrier to 19.5–20 mm square and file its edges, then drop it into the grooves across the right half's head, sensor toward the front hole: it stands upright on its own while you close the case. Slide the OLED sideways into the two corner slots on the left half, glass toward the window. Stick the battery to the left wall between its stops, then slide the Feather into its rails over it, parts up and USB-C into the opening in the butt.
-4. Fit the trigger into its opening, holding the switch's lever back as it drops in, and wire everything (see [Wiring](#wiring)). Keep the I²C runs short.
-5. Close the halves (the lip on the left half locates the right) and screw them together. The M3 × 30 goes through the trigger's hinge, into the nut recessed in the right side.
+4. Push the spacer tube into the trigger's hinge hole, then fit the trigger into its opening, holding the switch's lever back as it drops in, with the spacer between the two hinge pads. Wire everything (see [Wiring](#wiring)). Keep the I²C runs short.
+5. Close the halves (the lip on the left half locates the right) and screw them together. The M3 × 30 goes through the left hinge pad, the spacer and the right pad, into the nut recessed in the right side; check the trigger still swings freely. The right half's bosses stand 0.2 mm proud, so they meet the left's before the rims do: tighten the case screws snugly, until the seam closes or nearly (a hairline is fine), not hard.
 
 The OLED's header ends up at the rear, so the image will be upside down unless the firmware rotates it 180°. The SSD1306 can do that with a register setting.
 
 ## Changing the model
 
-Open `enclosure.scad` in OpenSCAD and press **F5** to preview. Use the `part` setting (or the Customizer panel) to switch between the `assembly`, `cutaway`, `left`, `right`, `trigger`, `btn_cap`, `test_trigger` and `test_button` views; `pull` (0 to 1) swings the trigger. Then export:
+Open `enclosure.scad` in OpenSCAD and press **F5** to preview. Use the `part` setting (or the Customizer panel) to switch between the `assembly`, `cutaway`, `left`, `right`, `trigger`, `spacer`, `btn_cap`, `test_trigger` and `test_button` views; `pull` (0 to 1) swings the trigger. Then export:
 
 ```sh
 openscad --export-format binstl -D 'part="left"'      -o stl/enclosure-left.stl  enclosure.scad
 openscad --export-format binstl -D 'part="right"'     -o stl/enclosure-right.stl enclosure.scad
 openscad --export-format binstl -D 'part="trigger"'   -o stl/trigger.stl         enclosure.scad
+openscad --export-format binstl -D 'part="spacer"'    -o stl/hinge-spacer.stl    enclosure.scad
 openscad --export-format binstl -D 'part="btn_cap"'   -o stl/button-cap.stl      enclosure.scad
 openscad --export-format binstl -D 'part="test_trigger"' -o stl/test-trigger.stl enclosure.scad
 openscad --export-format binstl -D 'part="test_button"'  -o stl/test-button.stl  enclosure.scad
 ```
 
-`part="check"` is the fit check: it renders where the stand-in parts overlap the shell and where the two halves overlap each other. A clean design leaves only zero-thickness contact faces, such as boards resting in their slots. Run it after any layout change.
+`part="check"` is the fit check: it renders where the stand-in parts overlap the shell and where the two halves overlap each other, both as they sit when the bosses meet and closed all the way (the bosses' proud ends aside), and around the hinge spacer. A clean design leaves only zero-thickness contact faces, such as boards resting in their slots. Run it after any layout change.
 
 To try a different grip length, change `grip_l` and re-run the check. The switch's wires and the clock fill the grip down to the Feather's USB end, so a shorter grip needs a new layout. Below about 85 mm, a large hand's little finger hangs off the end anyway. `rear_tilt` sets how far the screen leans back, and `rear_x` the overhang over your hand.
 
